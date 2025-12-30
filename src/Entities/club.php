@@ -1,6 +1,6 @@
 <?php
 
-include "./Connection/connect_db.php";
+require_once "./Connection/connect_db.php";
 
 class Club
 {
@@ -9,19 +9,19 @@ class Club
     public string $ville;
     public $db;
 
-    public function __construct($id, $name, $ville)
+    public function __construct()
     {
         $database = new Database();
         $this->db = $database;
-        $this->id = $id;
-        $this->name = $name;
-        $this->ville = $ville;
     }
 
 
 
     public function updateClub($id, $name, $ville)
     {
+        $this->id = $id;
+        $this->name = $name;
+        $this->ville = $ville;
 
         try {
 
@@ -34,7 +34,7 @@ class Club
                 'id' => $this->id
             ]);
 
-            echo 'club updated successfully';
+            echo PHP_EOL . 'club updated successfully' . PHP_EOL;
         } catch (PDOException $er) {
             echo 'update error : ' . $er->getMessage();
             die;
@@ -43,16 +43,19 @@ class Club
 
     public function deleteClub(?int $id = null)
     {
+        $this->id = $id;
 
         $conn = $this->db->getConnection();
         $query = $conn->prepare('DELETE FROM clubs WHERE id = :id');
         $query->execute(['id' => $this->id]);
 
-        echo 'club deleted successfully' . PHP_EOL;
+        echo PHP_EOL . 'club deleted successfully' . PHP_EOL;
     }
 
     public function getId($name): int
     {
+            
+        $this->name = $name;
         $conn = $this->db->getConnection();
         $sql = "SELECT * from clubs where nom=?";
         $stmt = $conn->prepare($sql);
@@ -70,7 +73,7 @@ class Club
             $sql = "INSERT INTO clubs (name, ville) values (?,?)";
             $stmt = $conn->prepare($sql);
             $stmt->execute([$this->name, $this->ville]);
-            echo 'Club created successfully     ' . $this->name . '  ' . $this->ville;
+            echo 'Club created successfully     ' . PHP_EOL;
             return true;
         } catch (PDOException $e) {
             echo 'You have an error : ' . $e->getMessage();
@@ -82,18 +85,8 @@ class Club
     public function getALLClubs()
     {
         $conn = $this->db->getConnection();
-        // var_dump($conn);
         $stmt = $conn->prepare('SELECT * FROM clubs');
         $stmt->execute();
         return $stmt->fetchAll();
     }
 }
-
-// public function getAll()
-// {
-
-//     $conn = $this->db->getConnection();
-//     $result = $conn->prepare('SELECT * FROM clubs');
-//     $result->execute();
-//     return $result->fetchAll(PDO::FETCH_ASSOC);
-// }

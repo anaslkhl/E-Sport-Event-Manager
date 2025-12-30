@@ -1,21 +1,17 @@
 <?php
 
-include "./Connection/connect_db.php";
+require_once "./Connection/connect_db.php";
 
 class Player
 {
     private $id, $pseudonyme, $role, $salaire, $team_id;
     private $db;
 
-    public function __construct($id,$pseudonyme, $role, $salaire)
+    public function __construct()
     {
-        
+
         $database = new Database();
         $this->db = $database;
-        $this->id = $id;
-        $this->pseudonyme = $pseudonyme;
-        $this->role = $role;
-        $this->salaire = $salaire;
     }
 
     public function getAll()
@@ -30,7 +26,9 @@ class Player
 
     public function create($pseudonyme, $role, $salaire)
     {
-        // $this->team_id = $team_id;
+        $this->pseudonyme = $pseudonyme;
+        $this->role = $role;
+        $this->salaire = $salaire;
 
         $conn = $this->db->getConnection();
         $query = $conn->prepare("INSERT INTO players (pseudonyme, role, salaire) VALUES (:pseudonyme, :role, :salaire)");
@@ -42,8 +40,12 @@ class Player
         echo PHP_EOL . 'Player created successfully' . PHP_EOL;
     }
 
-    public function updatePlayer($id,$pseudonyme, $role, $salaire)
+    public function updatePlayer($id, $pseudonyme, $role, $salaire)
     {
+        $this->id = $id;
+        $this->pseudonyme = $pseudonyme;
+        $this->role = $role;
+        $this->salaire = $salaire;
         try {
 
             $conn = $this->db->getConnection();
@@ -64,8 +66,9 @@ class Player
 
     public function delete($id)
     {
-        
-        echo $id . PHP_EOL;
+        $this->id = $id;
+
+        echo 'here is the id :' . $id . PHP_EOL;
         $conn = $this->db->getConnection();
         $query = $conn->prepare('DELETE FROM players WHERE id = :id');
         $query->execute(['id' => $this->id]);
@@ -76,6 +79,7 @@ class Player
     // Getters
     public function getPlayer($id)
     {
+        $this->id = $id;
         $conn = $this->db->getConnection();
         $result = $conn->prepare('SELECT * FROM players
                                         WHERE id = :id');
@@ -83,7 +87,6 @@ class Player
             'id' => $this->id
         ]);
         return $result->fetch(PDO::FETCH_ASSOC);
-
     }
 
     public function getPseudoname()
@@ -115,20 +118,18 @@ class Player
         $this->pseudonyme = $pseudonyme;
     }
 
-     public function setRole($role)
+    public function setRole($role)
     {
         $this->role = $role;
     }
 
-     public function setSalaire($salaire)
+    public function setSalaire($salaire)
     {
         $this->salaire = $salaire;
     }
-    
-      public function setTeamId($team_id)
+
+    public function setTeamId($team_id)
     {
         $this->team_id = $team_id;
     }
-    
-
 }

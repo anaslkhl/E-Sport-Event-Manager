@@ -15,11 +15,10 @@ CREATE TABLE teams (
     id INT PRIMARY KEY AUTO_INCREMENT,
     name varchar(50) NOT NULL,
     game varchar(60),
-   
     club_id INT NOT NULL,
-    CONSTRAINT fk_club_id
-    FOREIGN KEY (club_id)
-    REFERENCES clubs(id)
+    tournoi_id INT NOT NULL,
+    FOREIGN KEY (club_id) REFERENCES clubs(id),
+    FOREIGN KEY (tournoi_id) REFERENCES tournoi(id)
 )
 
 CREATE TABLE clubs (
@@ -71,3 +70,21 @@ CREATE TABLE sponsor (
     REFERENCES tournoi(id)
 )
 
+
+
+
+SELECT t.tournoi_id , t.name
+FROM teams t
+JOIN tournoi n
+ON t.tournoi_id = n.id;
+
+
+
+ALTER TABLE matchs
+DROP FOREIGN KEY matchs_ibfk_2;
+
+ALTER TABLE matchs
+ADD CONSTRAINT matchs_ibfk_2
+FOREIGN KEY (team_b)
+REFERENCES teams(id)
+ON DELETE CASCADE;
